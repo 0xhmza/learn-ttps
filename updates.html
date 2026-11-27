@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse techniques and mitigations added or updated in Enterprise MITRE ATT&CK over the past month.">
+    <title>What’s new in ATT&amp;CK | Learn TTPs</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="masthead">
+        <div class="site-width masthead-inner">
+            <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span></span>Learn TTPs</a>
+            <nav aria-label="Main navigation">
+                <a href="index.html">Study</a>
+                <a href="updates.html" aria-current="page">What’s new</a>
+            </nav>
+        </div>
+    </header>
+    <main class="site-width updates-page">
+        <header class="updates-heading">
+            <p class="eyebrow">MITRE ATT&amp;CK® Enterprise</p>
+            <h1>What’s new in ATT&amp;CK</h1>
+            <p class="subtitle">Techniques and mitigations published or revised in the past month.</p>
+        </header>
+        <dl class="release-info" id="release-info" hidden>
+            <div><dt>Reporting window</dt><dd id="date-window"></dd></div>
+            <div><dt>Latest release</dt><dd id="release-version"></dd></div>
+            <div><dt>Published</dt><dd><time id="release-date"></time></dd></div>
+            <div class="release-source"><dt>Source</dt><dd><a href="https://attack.mitre.org/resources/updates/">MITRE release notes</a></dd></div>
+        </dl>
+        <section class="updates-panel" id="updates-panel" aria-labelledby="result-heading" hidden>
+            <div class="updates-toolbar">
+                <div class="update-switch" role="group" aria-label="Change type">
+                    <button type="button" data-status="added" aria-pressed="true">New <span id="added-count"></span></button>
+                    <button type="button" data-status="updated" aria-pressed="false">Updated <span id="updated-count"></span></button>
+                </div>
+                <div class="search-field">
+                    <label for="entry-kind">Category</label>
+                    <select id="entry-kind">
+                        <option value="all">All categories</option>
+                        <option value="T">Techniques</option>
+                        <option value="M">Mitigations</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label for="entry-query">Search</label>
+                    <input id="entry-query" type="search" placeholder="Name or ID">
+                </div>
+            </div>
+            <h2 id="result-heading" class="section-title">New entries</h2>
+            <p class="updates-results" id="results-summary" role="status"></p>
+            <ul class="updates-list" id="entry-list"></ul>
+            <div class="updates-empty" id="empty-state" hidden>
+                <p id="empty-message"></p>
+                <button class="btn btn-accent" id="show-updated" hidden>Browse updated entries <span aria-hidden="true">→</span></button>
+            </div>
+            <button class="btn btn-secondary" id="show-more" hidden>Show more</button>
+        </section>
+        <p class="inline-message" id="updates-error" role="status" hidden>ATT&amp;CK data could not be loaded. Reload this page or check that the data files are present.</p>
+        <noscript><p class="inline-message">Enable JavaScript to browse ATT&amp;CK updates.</p></noscript>
+    </main>
+    <footer class="site-width site-footer">
+        <span>Built by <a href="https://github.com/0xhmza">@0xhmza</a></span>
+        <a href="https://github.com/0xhmza/learn-ttps">GitHub</a>
+    </footer>
+
+    <template id="entry-template">
+        <li class="update-entry">
+            <div class="entry-main">
+                <div class="entry-meta"><span class="entry-kind"></span><span class="entry-id"></span></div>
+                <h3><a class="entry-link" target="_blank" rel="noopener noreferrer"></a></h3>
+                <p class="entry-tactics"></p>
+            </div>
+            <div class="entry-release"><time></time><span class="entry-version"></span></div>
+        </li>
+    </template>
+    <script src="data/techniques.js"></script>
+    <script src="data/mitigations.js"></script>
+    <script src="data/catalog.js"></script>
+    <script src="catalog.js"></script>
+    <script src="updates.js"></script>
+</body>
+</html>

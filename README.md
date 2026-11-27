@@ -8,7 +8,7 @@
 
 <br>
 
-[![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-0xhmza.github.io%2FLearn--TTPs-534AB7?style=for-the-badge&labelColor=26215C)](https://0xhmza.github.io/Learn-TTPs/)
+[![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-0xhmza.github.io%2Flearn--ttps-534AB7?style=for-the-badge&labelColor=26215C)](https://0xhmza.github.io/learn-ttps/)
 
 <br>
 
@@ -56,7 +56,8 @@ An attack technique is shown. You pick the defenses that stop it. No hints, no h
 |---|---|
 | 🧠 SM-2 spaced repetition | The proven algorithm, adapted for ATT&CK |
 | 📊 Session statistics | Watch your knowledge grow in real time |
-| 💾 Persistent progress | Your streaks and scores survive browser restarts |
+| 💾 Persistent progress | Flashcard progress survives browser restarts |
+| 🗓️ What’s new | Search techniques and mitigations added or revised in the past month |
 | ✈️ 100% offline | Open `index.html` and go — no internet required |
 | ⚡ Zero setup | No build step, no `npm install`, no Docker |
 | 🎨 Dark cyber aesthetic | Because it slaps |
@@ -75,6 +76,17 @@ open index.html
 
 > No build step. No dependencies. Just open and study.
 
+## ATT&CK data updates
+
+The deck uses the Enterprise MITRE ATT&CK® STIX collection. The **What’s new** page compares published releases over a rolling calendar month. It uses MITRE’s release dates and shows additions and revisions in separate views. Technique cards use short definitions and link to the full MITRE entry. [Official STIX collection](https://github.com/mitre-attack/attack-stix-data)
+
+Run `python scripts/update_attack_data.py` to refresh the bundled JavaScript, JSON, and CSV files locally. The generator uses Python 3.10 or newer and its standard library. Run it with `--check` to compare the current files with the upstream release without writing changes.
+
+### GitHub Pages automation
+
+The workflow checks for releases daily at 04:17 UTC, commits changed data to `main`, and publishes the bundled site. It also publishes site changes pushed to `main`. Use **Actions → Update ATT&CK and publish Pages → Run workflow** for a manual refresh. [Workflow](.github/workflows/update-attack.yml)
+
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** to enable publishing from this workflow. [GitHub Pages publishing sources](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
 
 ## Who it's for
@@ -89,6 +101,4 @@ open index.html
 
 ## License
 
-MIT - study hard, share freely, defend well.
-
-</div>
+Project code is [MIT licensed](LICENSE). The ATT&CK data is distributed under the [MITRE ATT&CK terms](data/LICENSE-ATTACK.txt).

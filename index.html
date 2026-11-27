@@ -3,90 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MITRE ATT&CK Flashcards</title>
+    <title>Learn TTPs | MITRE ATT&amp;CK Flashcards</title>
     <link rel="stylesheet" href="style.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
 </head>
 <body>
     <div id="app">
-        <!-- Welcome Screen -->
         <div id="view-welcome" class="view active">
-            <div class="welcome-container">
-                <div class="logo">🛡️</div>
-                <h1>MITRE ATT&CK<br><span class="accent">Flashcards</span></h1>
-                <p class="subtitle">Master Techniques, Tactics & Mitigations with spaced repetition</p>
-                
-                <div class="stats-bar" id="welcome-stats"></div>
-
-                <div class="category-grid">
-                    <button class="category-card" onclick="App.showTTPs()">
-                        <div class="category-icon">⚔️</div>
-                        <h2>Techniques</h2>
-                        <p class="category-desc">Learn ATT&CK techniques grouped by tactic</p>
-                        <span class="category-count" id="ttp-count"></span>
-                    </button>
-                    <button class="category-card" onclick="App.showMitigations()">
-                        <div class="category-icon">🛡️</div>
-                        <h2>Mitigations</h2>
-                        <p class="category-desc">Learn countermeasures and defensive strategies</p>
-                        <span class="category-count" id="mit-count"></span>
-                    </button>
-                    <button class="category-card quiz-card" onclick="App.startQuiz()">
-                        <div class="category-icon">🎯</div>
-                        <h2>Guess the Mitigation</h2>
-                        <p class="category-desc">Can you match attacks to their defenses?</p>
-                        <span class="category-count" id="quiz-count"></span>
-                    </button>
+            <header class="masthead">
+                <div class="site-width masthead-inner">
+                    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"><span></span></span>Learn TTPs</a>
+                    <nav aria-label="Main navigation">
+                        <a href="index.html" aria-current="page">Study</a>
+                        <a href="updates.html">What’s new</a>
+                    </nav>
                 </div>
+            </header>
+            <main class="site-width welcome-container">
+                <section class="welcome-hero" aria-labelledby="welcome-title">
+                    <div class="hero-copy">
+                        <p class="eyebrow">MITRE ATT&amp;CK® Enterprise</p>
+                        <h1 id="welcome-title">Learn the techniques.<br><span class="accent">Practice the defense.</span></h1>
+                        <p class="subtitle">Build your ATT&amp;CK knowledge with spaced repetition flashcards and a mitigation quiz.</p>
+                        <div class="welcome-actions">
+                            <button class="btn btn-primary" onclick="App.showTTPs()">Study techniques <span aria-hidden="true">→</span></button>
+                            <button class="btn btn-secondary" onclick="App.showStats()">Statistics</button>
+                            <button class="btn btn-secondary" onclick="App.showSettings()">Settings</button>
+                        </div>
+                    </div>
+                    <div class="hero-progress">
+                        <p class="eyebrow">Study progress</p>
+                        <div class="coverage-ring" id="coverage-ring" aria-hidden="true">
+                            <div class="coverage-ring-center"><span id="coverage-percent">0%</span><span>Reviewed</span></div>
+                        </div>
+                        <p class="coverage-count" id="coverage-count"></p>
+                    </div>
+                </section>
 
-                <div class="welcome-actions">
-                    <button class="btn btn-secondary" onclick="App.showStats()">📊 Statistics</button>
-                    <button class="btn btn-secondary" onclick="App.showSettings()">⚙️ Settings</button>
-                </div>
+                <div class="stats-bar" id="welcome-stats" aria-label="Deck statistics"></div>
 
-                <div class="welcome-spacer"></div>
+                <section aria-labelledby="study-modes-title">
+                    <h2 class="section-title" id="study-modes-title">Choose a study mode</h2>
+                    <div class="category-grid">
+                        <button class="category-card" onclick="App.showTTPs()">
+                            <span class="mode-mark" aria-hidden="true">T</span>
+                            <span class="category-title">Techniques</span>
+                            <span class="category-desc">Browse flashcards by ATT&amp;CK tactic.</span>
+                            <span class="category-count" id="ttp-count"></span>
+                            <span class="mode-arrow" aria-hidden="true">↗</span>
+                        </button>
+                        <button class="category-card" onclick="App.showMitigations()">
+                            <span class="mode-mark" aria-hidden="true">M</span>
+                            <span class="category-title">Mitigations</span>
+                            <span class="category-desc">Review controls that reduce risk.</span>
+                            <span class="category-count" id="mit-count"></span>
+                            <span class="mode-arrow" aria-hidden="true">↗</span>
+                        </button>
+                        <button class="category-card" id="quiz-mode" onclick="App.startQuiz()">
+                            <span class="mode-mark" aria-hidden="true">?</span>
+                            <span class="category-title">Guess the mitigation</span>
+                            <span class="category-desc">Match techniques to the right defenses.</span>
+                            <span class="category-count" id="quiz-count"></span>
+                            <span class="mode-arrow" aria-hidden="true">↗</span>
+                        </button>
+                    </div>
+                </section>
 
-                <footer class="site-footer" id="site-footer">
-                    <span class="footer-credit">Built by <a href="https://github.com/0xhmza" target="_blank" rel="noopener noreferrer">@0xhmza</a></span>
-                    <a class="github-btn" href="https://github.com/0xhmza" target="_blank" rel="noopener noreferrer">
-                        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-                        GitHub
-                    </a>
-                </footer>
-            </div>
+                <a class="catalog-link" href="updates.html">
+                    <div>
+                        <h2>What’s new in ATT&amp;CK</h2>
+                        <p id="welcome-catalog">Techniques and mitigations from the past month</p>
+                    </div>
+                    <span aria-hidden="true">→</span>
+                </a>
+            </main>
+            <footer class="site-width site-footer">
+                <span>Built by <a href="https://github.com/0xhmza">@0xhmza</a></span>
+                <a href="https://github.com/0xhmza/learn-ttps">GitHub</a>
+            </footer>
         </div>
 
         <!-- Sub-category Selection (TTPs by tactic) -->
         <div id="view-subcategory" class="view">
             <header class="top-bar">
-                <button class="btn-back" onclick="App.goHome()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="btn-back" aria-label="Back to study dashboard" onclick="App.goHome()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
                 <h2 id="subcat-title">Select Tactics</h2>
                 <div></div>
             </header>
             <div class="subcat-container">
                 <div class="subcat-controls">
                     <button class="btn btn-accent btn-study-all" id="btn-study-due" onclick="App.studyDue()">
-                        🔥 Study Due Cards <span id="due-count-badge" class="badge"></span>
+                        Review due cards <span id="due-count-badge" class="badge"></span>
                     </button>
-                    <button class="btn btn-secondary btn-study-all" onclick="App.studyAll()">📚 Study All</button>
+                    <button class="btn btn-secondary btn-study-all" onclick="App.studyAll()">Start a study session</button>
+                </div>
+                <div id="tactic-search" class="search-field" hidden>
+                    <label for="tactic-query">Find a tactic</label>
+                    <input id="tactic-query" type="search" placeholder="Search tactic names">
                 </div>
                 <div class="subcat-grid" id="subcat-grid"></div>
+                <p class="inline-message" id="tactic-no-results" role="status" hidden>No tactics match that search.</p>
+                <p class="inline-message" id="study-status" role="status" hidden></p>
             </div>
         </div>
 
         <!-- Study / Flashcard View -->
         <div id="view-study" class="view">
             <header class="top-bar">
-                <button class="btn-back" onclick="App.exitStudy()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="btn-back" aria-label="Exit study session" onclick="App.exitStudy()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
                 <div class="study-progress">
                     <span id="study-counter">0 / 0</span>
-                    <div class="progress-bar"><div class="progress-fill" id="study-progress-bar"></div></div>
+                    <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="study-progress-bar"></div></div>
                 </div>
                 <div></div>
             </header>
             <div class="study-container">
                 <div class="flashcard-wrapper">
-                    <div class="flashcard" id="flashcard" onclick="App.flipCard()">
+                    <div class="flashcard">
                         <div class="flashcard-front" id="card-front">
                             <div class="card-front-header">
                                 <h2 class="card-name" id="card-name"></h2>
@@ -97,10 +130,10 @@
                             </div>
                             <div class="card-front-body">
                                 <div class="card-tags" id="card-tags"></div>
-                                <p class="card-hint">Tap to reveal answer</p>
+                                <button type="button" class="card-hint" id="card-reveal" aria-describedby="card-name card-id card-tags" onclick="App.flipCard()">Reveal answer <kbd aria-hidden="true">Space</kbd></button>
                             </div>
                         </div>
-                        <div class="flashcard-back hidden" id="card-back">
+                        <div class="flashcard-back hidden" id="card-back" tabindex="-1" role="region" aria-labelledby="card-name-back">
                             <div class="card-back-header">
                                 <h3 class="card-name-back" id="card-name-back"></h3>
                                 <div class="card-back-meta">
@@ -117,10 +150,10 @@
                         </div>
                     </div>
                 </div>
-                <div class="rating-buttons" id="rating-buttons" style="display:none;">
+                <div class="rating-buttons" id="rating-buttons" hidden>
                     <button class="btn-rate btn-again" onclick="App.rateCard(0)">
                         <span class="rate-label">Again</span>
-                        <span class="rate-time">&lt;1m</span>
+                        <span class="rate-time" id="again-interval"></span>
                     </button>
                     <button class="btn-rate btn-hard" onclick="App.rateCard(1)">
                         <span class="rate-label">Hard</span>
@@ -154,7 +187,7 @@
         <!-- Statistics View -->
         <div id="view-stats" class="view">
             <header class="top-bar">
-                <button class="btn-back" onclick="App.goHome()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="btn-back" aria-label="Back to study dashboard" onclick="App.goHome()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
                 <h2>Statistics</h2>
                 <div></div>
             </header>
@@ -164,7 +197,7 @@
         <!-- Quiz: Guess the Mitigation -->
         <div id="view-quiz" class="view">
             <header class="top-bar">
-                <button class="btn-back" onclick="App.exitQuiz()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="btn-back" aria-label="Exit quiz" onclick="App.exitQuiz()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
                 <div class="quiz-scoreboard">
                     <span class="quiz-score-item" id="quiz-score-display">🎯 <span id="quiz-score">0</span></span>
                     <span class="quiz-score-item" id="quiz-streak-display">🔥 <span id="quiz-streak">0</span></span>
@@ -180,7 +213,7 @@
                         <span class="quiz-label">🔴 ATTACK TECHNIQUE</span>
                         <div class="quiz-technique-id" id="quiz-tech-id"></div>
                     </div>
-                    <h2 class="quiz-technique-name" id="quiz-tech-name"></h2>
+                    <h2 class="quiz-technique-name" id="quiz-tech-name" tabindex="-1"></h2>
                     <div class="quiz-technique-tactics" id="quiz-tech-tactics"></div>
                     <div class="quiz-technique-desc" id="quiz-tech-desc"></div>
                     <p class="quiz-instruction">Select the mitigations that defend against this attack:</p>
@@ -189,7 +222,7 @@
                 <div class="quiz-actions" id="quiz-actions">
                     <button class="btn btn-accent quiz-submit-btn" id="quiz-submit" onclick="App.submitQuiz()" disabled>✓ Submit Answer</button>
                 </div>
-                <div class="quiz-feedback hidden" id="quiz-feedback">
+                <div class="quiz-feedback hidden" id="quiz-feedback" tabindex="-1" role="region" aria-labelledby="quiz-feedback-header">
                     <div class="quiz-feedback-header" id="quiz-feedback-header"></div>
                     <div class="quiz-feedback-body" id="quiz-feedback-body"></div>
                     <button class="btn btn-accent quiz-next-btn" onclick="App.nextQuizQuestion()">Next Question →</button>
@@ -214,7 +247,7 @@
         <!-- Settings View -->
         <div id="view-settings" class="view">
             <header class="top-bar">
-                <button class="btn-back" onclick="App.goHome()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+                <button class="btn-back" aria-label="Back to study dashboard" onclick="App.goHome()"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
                 <h2>Settings</h2>
                 <div></div>
             </header>
@@ -226,7 +259,7 @@
                         <button class="btn btn-accent" onclick="App.exportProgress()">⬇️ Export Progress</button>
                         <label class="btn btn-secondary upload-btn">
                             ⬆️ Import Progress
-                            <input type="file" accept=".json" onchange="App.importProgress(event)" hidden>
+                            <input class="visually-hidden" type="file" accept=".json" onchange="App.importProgress(event)">
                         </label>
                     </div>
                 </div>
@@ -234,7 +267,7 @@
                     <h3>🔄 New Cards Per Session</h3>
                     <p>Maximum number of new cards introduced per study session.</p>
                     <div class="setting-row">
-                        <input type="range" id="new-cards-slider" min="5" max="50" step="5" value="20" oninput="App.updateNewCards(this.value)">
+                        <input type="range" id="new-cards-slider" aria-label="New cards per session" min="5" max="50" step="5" value="20" oninput="App.updateNewCards(this.value)">
                         <span id="new-cards-value">20</span>
                     </div>
                 </div>
@@ -249,7 +282,7 @@
     <!-- Loading Overlay -->
     <div id="loading-overlay" class="loading-overlay">
         <div class="loader"></div>
-        <p>Loading MITRE ATT&CK data...</p>
+        <p role="status">Loading MITRE ATT&amp;CK data…</p>
     </div>
 
    
@@ -257,6 +290,8 @@
     <script src="data/techniques.js"></script>
     <script src="data/mitigations.js"></script>
     <script src="data/technique_mitigations.js"></script>
+    <script src="data/catalog.js"></script>
+    <script src="catalog.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

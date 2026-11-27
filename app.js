@@ -102,23 +102,16 @@ const App = (() => {
 
     // ===== SM-2 SPACED REPETITION (Anki-style) =====
     function getCardProgress(cardId) {
-        if (!progress[cardId]) {
-            progress[cardId] = {
-                interval: 0,     // days
-                ease: 2.5,       // ease factor (starting 250%)
-                due: 0,          // timestamp when due
-                reps: 0,         // successful reps in a row
-                lapses: 0,       // times "again" was pressed after learning
-                state: STATE.NEW
-            };
-        }
-        return progress[cardId];
+        return progress[cardId] || { interval: 0, ease: 2.5, due: 0, reps: 0, lapses: 0, state: STATE.NEW };
     }
 
     function isDue(cardId) {
         const p = progress[cardId];
-        if (!p) return true; // new card
-        return Date.now() >= p.due;
+        return Boolean(p && p.state !== STATE.NEW && Date.now() >= p.due);
+    }
+
+    function isNew(cardId) {
+        return !progress[cardId] || progress[cardId].state === STATE.NEW;
     }
 
     function scheduleCard(cardId, quality) {
@@ -199,7 +192,7 @@ const App = (() => {
     }
 
     function getNextIntervals(cardId) {
-        const p = { ...getCardProgress(cardId) };
+        const p = getCardProgress(cardId);
         const intervals = {};
 
         if (p.state === STATE.NEW || p.state === STATE.LEARNING) {
@@ -246,8 +239,14 @@ const App = (() => {
     // ===== VIEW MANAGEMENT =====
     function showView(viewId) {
         document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-        document.getElementById(viewId).classList.add('active');
+        const view = document.getElementById(viewId);
+        view.classList.add('active');
         window.scrollTo(0, 0);
+        const heading = view.querySelector('h1, .top-bar h2, .complete-container h2');
+        if (heading) {
+            heading.tabIndex = -1;
+            heading.focus({ preventScroll: true });
+        }
     }
 
     // ===== WELCOME SCREEN =====
@@ -257,7 +256,7 @@ const App = (() => {
         
         for (const id of allCards) {
             const p = progress[id];
-            if (!p) { newCount++; continue; }
+            if (isNew(id)) { newCount++; continue; }
             if (p.state === STATE.LEARNING) learningCount++;
             else if (p.state === STATE.REVIEW && p.interval >= 21) matureCount++;
             if (isDue(id)) dueCount++;
@@ -265,11 +264,24 @@ const App = (() => {
 
         document.getElementById('welcome-stats').innerHTML = `
             <div class="stat-item"><span class="stat-value">${allCards.length}</span><span class="stat-label">Total Cards</span></div>
-            <div class="stat-item"><span class="stat-value" style="color:var(--blue)">${newCount}</span><span class="stat-label">New</span></div>
+            <div class="stat-item"><span class="stat-value" style="color:var(--blue)">${newCount}</span><span class="stat-label">New to you</span></div>
             <div class="stat-item"><span class="stat-value" style="color:var(--orange)">${learningCount}</span><span class="stat-label">Learning</span></div>
             <div class="stat-item"><span class="stat-value" style="color:var(--red)">${dueCount}</span><span class="stat-label">Due</span></div>
             <div class="stat-item"><span class="stat-value" style="color:var(--green)">${matureCount}</span><span class="stat-label">Mature</span></div>
         `;
+
+        const reviewed = allCards.length - newCount;
+        const coverage = allCards.length ? +(reviewed / allCards.length * 100).toFixed(1) : 0;
+        document.getElementById('coverage-ring').style.setProperty('--coverage', `${coverage}%`);
+        document.getElementById('coverage-percent').textContent = `${coverage}%`;
+        document.getElementById('coverage-count').textContent = `${reviewed} of ${allCards.length} cards reviewed`;
+
+        const catalog = window.MITRE_CATALOG;
+        if (catalog) {
+            const { added, updated } = Catalog.recentChanges(catalog);
+            document.getElementById('welcome-catalog').textContent =
+                `v${catalog.version} · Past month: ${added.length} new, ${updated.length} updated`;
+        }
 
         document.getElementById('ttp-count').textContent = techniques.length + ' techniques';
         document.getElementById('mit-count').textContent = mitigations.length + ' mitigations';
@@ -281,6 +293,7 @@ const App = (() => {
         } else {
             quizCountEl.textContent = 'unavailable';
         }
+        document.getElementById('quiz-mode').disabled = !isQuizAvailable();
     }
 
     // ===== TTP SUB-CATEGORIES (by Tactic) =====
@@ -304,16 +317,15 @@ const App = (() => {
         
         // Sort tactics alphabetically
         const sortedTactics = Object.keys(tacticsMap).sort();
-        let totalDue = 0;
 
         for (const tactic of sortedTactics) {
             const cards = tacticsMap[tactic];
             const dueCards = cards.filter(c => isDue('T:' + c.id)).length;
-            const newCards = cards.filter(c => !progress['T:' + c.id]).length;
-            totalDue += dueCards;
+            const newCards = cards.filter(c => isNew('T:' + c.id)).length;
 
             const btn = document.createElement('button');
             btn.className = 'subcat-card';
+            btn.dataset.tactic = tactic.toLowerCase();
             btn.innerHTML = `
                 <div class="subcat-card-left">
                     <div class="subcat-card-name">${escapeHtml(tactic)}</div>
@@ -328,8 +340,7 @@ const App = (() => {
             grid.appendChild(btn);
         }
 
-        document.getElementById('due-count-badge').textContent = totalDue || '';
-        showView('view-subcategory');
+        showDeck(techniques.filter(c => isDue('T:' + c.id)).length);
     }
 
     function showMitigations() {
@@ -340,7 +351,7 @@ const App = (() => {
         grid.innerHTML = '';
 
         const dueCards = mitigations.filter(m => isDue('M:' + m.id)).length;
-        const newCards = mitigations.filter(m => !progress['M:' + m.id]).length;
+        const newCards = mitigations.filter(m => isNew('M:' + m.id)).length;
 
         // Single card for all mitigations
         const btn = document.createElement('button');
@@ -358,9 +369,25 @@ const App = (() => {
         btn.onclick = () => startStudy(mitigations.map(m => ({ ...m, _prefix: 'M:' })), 'Mitigations');
         grid.appendChild(btn);
 
-        document.getElementById('due-count-badge').textContent = dueCards || '';
+        showDeck(dueCards);
+    }
+
+    function showDeck(dueCount) {
+        document.getElementById('due-count-badge').textContent = dueCount;
+        document.getElementById('btn-study-due').disabled = dueCount === 0;
+        document.getElementById('tactic-search').hidden = currentMode !== 'techniques';
+        document.getElementById('tactic-query').value = '';
+        document.getElementById('tactic-no-results').hidden = true;
+        document.getElementById('study-status').hidden = true;
         showView('view-subcategory');
     }
+
+    document.getElementById('tactic-query').addEventListener('input', event => {
+        const query = event.target.value.trim().toLowerCase();
+        const cards = [...document.querySelectorAll('[data-tactic]')];
+        cards.forEach(card => { card.hidden = !card.dataset.tactic.includes(query); });
+        document.getElementById('tactic-no-results').hidden = cards.some(card => !card.hidden);
+    });
 
     // ===== STUDY SESSIONS =====
     function studyDue() {
@@ -371,10 +398,6 @@ const App = (() => {
             cards = mitigations.map(c => ({ ...c, _prefix: 'M:' }));
         }
         const dueCards = cards.filter(c => isDue(c._prefix + c.id));
-        if (dueCards.length === 0) {
-            alert('No cards are due for review! Great job! 🎉');
-            return;
-        }
         startStudy(dueCards, 'Due Review');
     }
 
@@ -392,12 +415,9 @@ const App = (() => {
         sessionStats = { again: 0, hard: 0, good: 0, easy: 0, reviewed: 0 };
 
         // Build study queue: due cards first, then new cards (limited)
-        const dueCards = cards.filter(c => {
-            const p = progress[c._prefix + c.id];
-            return p && isDue(c._prefix + c.id);
-        });
+        const dueCards = cards.filter(c => isDue(c._prefix + c.id));
 
-        const newCards = cards.filter(c => !progress[c._prefix + c.id]);
+        const newCards = cards.filter(c => isNew(c._prefix + c.id));
         const maxNew = settings.newCardsPerSession;
 
         // Shuffle new cards so user gets variety
@@ -406,7 +426,9 @@ const App = (() => {
         currentDeck = [...shuffleArray([...dueCards]), ...newCards.slice(0, maxNew)];
         
         if (currentDeck.length === 0) {
-            alert('No cards to study right now!');
+            const status = document.getElementById('study-status');
+            status.hidden = false;
+            status.textContent = 'There are no new or due cards in this deck right now.';
             return;
         }
 
@@ -431,7 +453,7 @@ const App = (() => {
         isFlipped = false;
         document.getElementById('card-front').classList.remove('hidden');
         document.getElementById('card-back').classList.add('hidden');
-        document.getElementById('rating-buttons').style.display = 'none';
+        document.getElementById('rating-buttons').hidden = true;
 
         // Front
         const frontBadge = document.getElementById('card-badge');
@@ -467,24 +489,29 @@ const App = (() => {
 
         // Intervals
         const intervals = getNextIntervals(cardId);
+        document.getElementById('again-interval').textContent = intervals.again;
         document.getElementById('hard-interval').textContent = intervals.hard;
         document.getElementById('good-interval').textContent = intervals.good;
         document.getElementById('easy-interval').textContent = intervals.easy;
 
         // Progress bar
         updateStudyProgress();
+        document.getElementById('card-reveal').focus({ preventScroll: true });
     }
 
     function flipCard() {
         if (isFlipped) return;
         isFlipped = true;
         document.getElementById('card-front').classList.add('hidden');
-        document.getElementById('card-back').classList.remove('hidden');
-        document.getElementById('rating-buttons').style.display = 'grid';
+        const answer = document.getElementById('card-back');
+        answer.classList.remove('hidden');
+        document.getElementById('rating-buttons').hidden = false;
+        answer.focus({ preventScroll: true });
     }
 
     function rateCard(quality) {
         const card = currentDeck[currentIndex];
+        if (!isFlipped || !card) return;
         const cardId = card._prefix + card.id;
         
         scheduleCard(cardId, quality);
@@ -510,7 +537,7 @@ const App = (() => {
     function updateStudyProgress() {
         const total = currentDeck.length;
         const pct = total > 0 ? (currentIndex / total) * 100 : 0;
-        document.getElementById('study-counter').textContent = `${currentIndex} / ${total}`;
+        document.getElementById('study-counter').textContent = `Card ${currentIndex + 1} of ${total}`;
         document.getElementById('study-progress-bar').style.width = pct + '%';
     }
 
@@ -579,8 +606,7 @@ const App = (() => {
             for (const tactic of t.tactics) {
                 if (!tacticStats[tactic]) tacticStats[tactic] = { total: 0, studied: 0, due: 0 };
                 tacticStats[tactic].total++;
-                const p = progress['T:' + t.id];
-                if (p) tacticStats[tactic].studied++;
+                if (!isNew('T:' + t.id)) tacticStats[tactic].studied++;
                 if (isDue('T:' + t.id)) tacticStats[tactic].due++;
             }
         }
@@ -879,6 +905,7 @@ const App = (() => {
         allOptions.forEach(opt => {
             const btn = document.createElement('button');
             btn.className = 'quiz-option';
+            btn.setAttribute('aria-pressed', 'false');
             btn.dataset.mitId = opt.id;
             btn.innerHTML = `<span class="quiz-option-id">${escapeHtml(opt.id)}</span><span class="quiz-option-name">${escapeHtml(opt.name)}</span>`;
             btn.onclick = () => toggleQuizOption(btn, opt.id);
@@ -905,6 +932,8 @@ const App = (() => {
         } else {
             motEl.classList.remove('visible');
         }
+        window.scrollTo(0, 0);
+        document.getElementById('quiz-tech-name').focus({ preventScroll: true });
     }
 
     function toggleQuizOption(btn, mitId) {
@@ -918,6 +947,7 @@ const App = (() => {
             btn.classList.add('selected');
         }
 
+        btn.setAttribute('aria-pressed', String(quizSelected.has(mitId)));
         document.getElementById('quiz-submit').disabled = quizSelected.size === 0;
     }
 
@@ -935,6 +965,7 @@ const App = (() => {
             const wasSelected = quizSelected.has(mid);
 
             btn.classList.remove('selected');
+            btn.disabled = true;
             if (isCorrect && wasSelected) {
                 btn.classList.add('correct');
             } else if (isCorrect && !wasSelected) {
@@ -994,6 +1025,7 @@ const App = (() => {
             motEl.textContent = 'Mistakes are proof you\'re learning! 📚';
             motEl.classList.add('visible');
         }
+        feedback.focus();
     }
 
     function nextQuizQuestion() {
@@ -1057,7 +1089,9 @@ const App = (() => {
     // ===== KEYBOARD SHORTCUTS =====
     document.addEventListener('keydown', (e) => {
         const studyView = document.getElementById('view-study');
-        if (!studyView.classList.contains('active')) return;
+        if (!studyView.classList.contains('active') || e.target.closest?.('button, a, input, select') ||
+            e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.repeat) return;
 
         if (!isFlipped && (e.code === 'Space' || e.code === 'Enter')) {
             e.preventDefault();
@@ -1096,7 +1130,7 @@ const App = (() => {
             console.error('Init failed:', err);
             overlayMsg.innerHTML = '❌ Failed to load data.<br><small style="color:#94a3b8">' +
                 escapeHtml(err.message) +
-                '<br><br>Make sure you serve this site via a web server (e.g. Live Server),<br>not by opening index.html directly as a file.</small>';
+                '<br><br>Check that the data folder is next to index.html, then reload.</small>';
             overlay.querySelector('.loader').style.display = 'none';
         }
     }
